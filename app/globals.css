@@ -1,0 +1,123 @@
+@import "leaflet/dist/leaflet.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+
+  /* Semantic layout vars */
+  --background: #fffdf8;
+  --foreground: #171412;
+  --surface:    #faf3e8;
+  --border:     #e3d5c5;
+  --focus:      #8e3b46;
+
+  /* Tailwind color tokens — raw RGB channels so /opacity works */
+  --color-espresso: 34 23 19;
+  --color-roast:    90 56 37;
+  --color-crema:    216 161 93;
+  --color-cream:    250 243 232;
+  --color-milk:     255 253 248;
+  --color-sage:     111 128 104;
+  --color-berry:    142 59 70;
+  --color-ink:      23 20 18;
+  --color-muted:    117 106 96;
+}
+
+/* ── Lofi dark palette ── */
+.dark {
+  --background: #1a1612;
+  --foreground: #f0e6d6;
+  --surface:    #231e19;
+  --border:     #3a3028;
+  --focus:      #c97b50;
+
+  /* Tailwind color tokens — dark mode RGB channels */
+  --color-espresso: 240 230 214;
+  --color-roast:    196 168 130;
+  --color-crema:    201 123 80;
+  --color-cream:    35 30 25;
+  --color-milk:     26 22 18;
+  --color-sage:     143 168 130;
+  --color-berry:    160 80 96;
+  --color-ink:      240 230 214;
+  --color-muted:    158 144 135;
+}
+
+/* ── Smooth theme transitions ── */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: 280ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  text-rendering: optimizeLegibility;
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  /* Prevent browser from blurring/anti-aliasing map tiles */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+/* Ensure tiles themselves render crisp */
+.leaflet-tile {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  will-change: transform;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #fffdf8;
+  color: #221713;
+  box-shadow: 0 4px 16px rgba(34, 23, 19, 0.12);
+}
+
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: #231e19;
+  color: #f0e6d6;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* Keep popups above the overlaid pill banners */
+.leaflet-popup {
+  z-index: 1100 !important;
+}
+
+::selection {
+  background: #d8a15d;
+  color: #221713;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
