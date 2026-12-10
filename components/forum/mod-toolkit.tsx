@@ -178,7 +178,7 @@ export function ModToolkit({ threadId, threadTitle }: ModToolkitProps) {
                                 <AlertTriangle className="inline h-3 w-3 mr-1" />{r.reason}
                               </p>
                               <p className="mt-1 text-xs font-semibold text-espresso">@{r.author} · {r.type}</p>
-                              <p className="mt-1 text-xs italic text-muted line-clamp-2">"{r.excerpt}"</p>
+                              <p className="mt-1 text-xs italic text-muted line-clamp-2">&quot;{r.excerpt}&quot;</p>
                             </div>
                             {r.dismissed && <span className="shrink-0 text-xs font-semibold text-green-600">Dismissed</span>}
                           </div>
@@ -283,7 +283,7 @@ export function ModToolkit({ threadId, threadTitle }: ModToolkitProps) {
                         {flairApplied ? "✓ Flair Applied" : "Apply Flair"}
                       </button>
                       {flairApplied && (
-                        <p className="text-center text-xs text-green-600 font-semibold">"{flair}" applied to thread</p>
+                        <p className="text-center text-xs text-green-600 font-semibold">&quot;{flair}&quot; applied to thread</p>
                       )}
                     </motion.div>
                   )}
