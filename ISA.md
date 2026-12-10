@@ -4,7 +4,7 @@ name: Cozy Coffee
 task: "Project ISA — Cozy Coffee"
 principal_stated_goal: "A signed-in user can: sign in with Google, complete profile setup, add a shop (appears in the directory, on the map and on its own detail page), create a forum thread with rich text, reply to a thread, and see all of it reflected on their dashboard and profile. A signed-out user can browse home, directory, shop pages, forum and World of Coffee with real seeded data."
 phase: climbing
-progress: 8/50
+progress: 12/50
 started: 2026-12-10
 updated: 2026-12-10
 review_required: true
@@ -142,17 +142,17 @@ Reach: `/` → live featured content ; site header → named routes ; theme cont
 - **ISC-25:** Homepage featured shops come from persisted records. Falsifier: a displayed shop is static filler.
 - **ISC-26:** Every navigation link reaches its working route. Falsifier: a visible link has a dead destination.
 - **ISC-27:** Theme preference survives reload without a visible theme flash. Falsifier: the selected theme resets or paints the wrong mode before hydration.
-- **ISC-28:** The public page title identifies the site as Cozy Coffee. Falsifier: the page title is absent or names a different product.
+- [x] **ISC-28:** The public page title identifies the site as Cozy Coffee. Falsifier: the page title is absent or names a different product.
 - **ISC-29:** Route captures at 390px/1440px preserve the existing visual design without horizontal overflow. Falsifier: either viewport breaks layout or hides content.
 - **ISC-37:** Homepage latest forum activity comes from persisted records. Falsifier: a displayed discussion is static filler.
 - **ISC-38:** Every visible action control performs its named action. Falsifier: a control has no effect.
 - **ISC-44:** `robots.txt` permits the public routes. Falsifier: a public route is disallowed.
 - **ISC-45:** The sitemap lists each public route. Falsifier: a public route is omitted.
 - **ISC-46:** A browser-resolvable favicon represents the site. Falsifier: the favicon path is missing or returns an error.
-- **ISC-47:** The public page description names the Cozy Coffee community. Falsifier: the description tag is missing.
-- **ISC-48:** Open Graph metadata is present. Falsifier: an Open Graph tag is missing.
+- [x] **ISC-47:** The public page description names the Cozy Coffee community. Falsifier: the description tag is missing.
+- [x] **ISC-48:** Open Graph metadata is present. Falsifier: an Open Graph tag is missing.
 - **ISC-49:** `metadataBase` resolves to the canonical Cozy Coffee site URL. Falsifier: metadata URLs resolve against localhost or the wrong host.
-- **ISC-50:** Twitter card metadata is present. Falsifier: a Twitter card tag is missing.
+- [x] **ISC-50:** Twitter card metadata is present. Falsifier: a Twitter card tag is missing.
 
 ### F0 · Repository hygiene
 
@@ -290,6 +290,7 @@ teardown: stop only the dev server started for this run
 - ISC-1..4: The four-command gate exited 0 after adding shop-target reporting and removing misleading pointer affordances; 5 test files and 15 tests passed. The optimized build generated all 22 app/API routes.
 - ISC-49: Canonical URL resolution now prioritizes `NEXT_PUBLIC_SITE_URL`, then Vercel's production domain, then its deployment URL, then localhost. Unit tests cover all branches; live Vercel metadata output remains unverified.
 - ISC-1..4: After the Vercel URL fallback changes, `bun run lint && bun run typecheck && bun run test && bun run build` exited 0; 6 test files and 18 tests passed. The optimized build generated all 22 app/API routes (18 static pages).
+- ISC-28/47/48/50: Source inspection confirmed Cozy Coffee title/description, Open Graph and Twitter metadata in `app/layout.tsx`; the production build compiled those metadata definitions. Browser-rendered metadata remains unverified.
 
 ## Articulation Log
 
