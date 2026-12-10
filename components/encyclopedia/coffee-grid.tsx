@@ -4,8 +4,7 @@ import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search } from "lucide-react";
 import { CoffeeCard, categoryMeta } from "@/components/encyclopedia/coffee-card";
-import { coffeeData, coffeeByCategory } from "@/lib/coffee-data";
-import type { CoffeeCategory } from "@/lib/coffee-data";
+import type { CoffeeCategory, CoffeeEntry } from "@/features/coffee/types";
 import { cn } from "@/lib/utils";
 
 const TABS: { value: "all" | CoffeeCategory; label: string }[] = [
@@ -15,12 +14,12 @@ const TABS: { value: "all" | CoffeeCategory; label: string }[] = [
   { value: "beverage", label: "Beverages" },
 ];
 
-export function CoffeeGrid() {
+export function CoffeeGrid({ coffeeData }: { coffeeData: CoffeeEntry[] }) {
   const [activeTab, setActiveTab] = useState<"all" | CoffeeCategory>("all");
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
-    const base = activeTab === "all" ? coffeeData : coffeeByCategory[activeTab];
+    const base = activeTab === "all" ? coffeeData : coffeeData.filter((coffee) => coffee.category === activeTab);
     if (!query.trim()) return base;
     const q = query.toLowerCase();
     return base.filter(
@@ -30,7 +29,7 @@ export function CoffeeGrid() {
         c.flavor_notes.some((n) => n.toLowerCase().includes(q)) ||
         c.origin_short.toLowerCase().includes(q)
     );
-  }, [activeTab, query]);
+  }, [activeTab, coffeeData, query]);
 
   // Determine what to show in the count footer
   const isShowingSections = activeTab === "all" && !query.trim();
@@ -79,11 +78,11 @@ export function CoffeeGrid() {
       </div>
 
       {/* ── Sectioned "All" view ────────────────────────────────────────────── */}
-      {isShowingSections && (
+      {isShowingSections && coffeeData.length > 0 && (
         <div className="mt-10 space-y-14">
           {(["species", "cultivar", "beverage"] as CoffeeCategory[]).map((cat) => {
             const { label, Icon } = categoryMeta[cat];
-            const items = coffeeByCategory[cat];
+            const items = coffeeData.filter((coffee) => coffee.category === cat);
             return (
               <section key={cat}>
                 {/* Section header */}
@@ -118,8 +117,15 @@ export function CoffeeGrid() {
         </div>
       )}
 
+      {coffeeData.length === 0 && (
+        <div className="mt-10 rounded-xl border border-dashed border-crema/60 bg-cream px-6 py-16 text-center">
+          <p className="font-display text-3xl text-espresso">The encyclopedia is getting ready.</p>
+          <p className="mt-2 text-sm text-muted">Coffee entries will appear here once the database seed is loaded.</p>
+        </div>
+      )}
+
       {/* ── Filtered flat grid ──────────────────────────────────────────────── */}
-      {!isShowingSections && (
+      {!isShowingSections && coffeeData.length > 0 && (
         <div className="mt-8">
           <AnimatePresence mode="wait">
             {filtered.length === 0 ? (

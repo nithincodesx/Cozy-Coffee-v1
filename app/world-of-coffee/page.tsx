@@ -1,7 +1,9 @@
 import { CoffeeGrid } from "@/components/encyclopedia/coffee-grid";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Reveal } from "@/components/ui/reveal";
-import { coffeeData } from "@/lib/coffee-data";
+import { getCoffeeTypes } from "@/features/coffee/queries";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata = {
   title: "World of Coffee — Cozy Coffee",
@@ -9,7 +11,20 @@ export const metadata = {
     "A comprehensive encyclopedia of every major coffee species, cultivar, and café beverage — with flavor profiles, origin histories, and exact preparation methods.",
 };
 
-export default function WorldOfCoffeePage() {
+export default async function WorldOfCoffeePage() {
+  let coffeeData: Awaited<ReturnType<typeof getCoffeeTypes>> = [];
+  let hasLoadError = false;
+
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await createSupabaseServerClient();
+      coffeeData = await getCoffeeTypes(supabase);
+    } catch (error) {
+      console.error("Error fetching coffee types from Supabase:", error);
+      hasLoadError = true;
+    }
+  }
+
   const speciesCount = coffeeData.filter((c) => c.category === "species").length;
   const cultivarCount = coffeeData.filter((c) => c.category === "cultivar").length;
   const beverageCount = coffeeData.filter((c) => c.category === "beverage").length;
@@ -62,7 +77,14 @@ export default function WorldOfCoffeePage() {
 
       {/* Grid */}
       <section className="mx-auto max-w-7xl px-6 py-10 sm:px-8 lg:px-10">
-        <CoffeeGrid />
+        {hasLoadError || !isSupabaseConfigured() ? (
+          <div className="mb-6 rounded-lg border border-cream bg-cream p-5 text-sm text-muted">
+            {hasLoadError
+              ? "The encyclopedia could not load right now. Please try again in a moment."
+              : "Connect Supabase and load the coffee type seed to explore the encyclopedia."}
+          </div>
+        ) : null}
+        <CoffeeGrid coffeeData={coffeeData} />
       </section>
     </main>
   );

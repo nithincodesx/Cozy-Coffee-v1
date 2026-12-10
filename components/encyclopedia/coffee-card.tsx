@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Leaf, Coffee, Sprout } from "lucide-react";
 import Image from "next/image";
-import type { CoffeeEntry, CaffeineLevel, AcidityLevel } from "@/lib/coffee-data";
+import type { CoffeeEntry, CaffeineLevel, AcidityLevel } from "@/features/coffee/types";
 import { cn } from "@/lib/utils";
 
 // ─── helpers ────────────────────────────────────────────────────────────────
