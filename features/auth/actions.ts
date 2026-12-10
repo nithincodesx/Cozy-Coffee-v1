@@ -3,10 +3,8 @@
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-
-const googleOAuthRedirectTo =
-  process.env.NEXT_PUBLIC_GOOGLE_OAUTH_REDIRECT_TO ??
-  "https://raewimyhffilyahwdodm.supabase.co/auth/v1/callback";
+import { getOAuthCallbackUrl } from "@/features/auth/redirect";
+import { getSiteUrl } from "@/lib/site-url";
 
 export async function signInWithGoogle() {
   if (!isSupabaseConfigured()) {
@@ -17,12 +15,12 @@ export async function signInWithGoogle() {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: googleOAuthRedirectTo
+      redirectTo: getOAuthCallbackUrl(getSiteUrl())
     }
   });
 
   if (error || !data.url) {
-    redirect(`/auth/setup?error=${encodeURIComponent(error?.message ?? "Google sign-in URL was not returned")}`);
+    redirect("/auth/setup?error=oauth_start_failed");
   }
 
   redirect(data.url);
