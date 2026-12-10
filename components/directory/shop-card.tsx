@@ -27,6 +27,7 @@ export function ShopCard({ shop }: { shop: Shop }) {
         <div className="relative aspect-[4/3] overflow-hidden bg-cream">
           <Image
             src={shop.imageUrl}
+            unoptimized
             alt={`${shop.name} coffee shop in ${shop.city}`}
             fill
             sizes="(min-width: 1024px) 26vw, (min-width: 768px) 33vw, 100vw"
@@ -55,7 +56,7 @@ export function ShopCard({ shop }: { shop: Shop }) {
               </span>
             ) : (
               <span className="rounded-full shrink-0 bg-cream px-2 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-muted">
-                Demo
+                New listing
               </span>
             )}
           </div>

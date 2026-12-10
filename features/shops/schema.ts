@@ -24,3 +24,9 @@ export const shopSearchSchema = z.object({
 });
 
 export type ShopSearchInput = z.infer<typeof shopSearchSchema>;
+
+export const shopReviewSchema = z.object({
+  rating: z.coerce.number().int().min(1).max(5),
+  body: z.string().trim().min(8, "Add at least 8 characters.").max(5000),
+  visit_type: z.enum(["solo", "work", "friends", "date", "takeaway"])
+});

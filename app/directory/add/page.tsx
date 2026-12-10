@@ -43,7 +43,7 @@ export default function AddShopPage() {
           </h1>
           <p className="mt-3 text-base leading-7 text-muted">
             Know a great spot? Share it with the Cozy community. Submissions are
-            reviewed and appear in the global directory after verification.
+            reviewed and appear in the directory as community submissions until verified.
           </p>
 
           {/* Steps pill row */}

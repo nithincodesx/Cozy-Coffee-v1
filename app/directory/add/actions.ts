@@ -1,6 +1,7 @@
 "use server";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { z } from "zod";
 
 const addShopSchema = z.object({
@@ -28,6 +29,7 @@ export type AddShopState = {
   error?: string;
   fieldErrors?: Record<string, string[]>;
   shopSlug?: string;
+  requiresSignIn?: boolean;
 };
 
 function generateSlug(name: string): string {
@@ -39,7 +41,7 @@ function generateSlug(name: string): string {
       .replace(/\s+/g, "-")
       .replace(/-+/g, "-") +
     "-" +
-    Math.random().toString(36).slice(2, 7)
+    crypto.randomUUID().slice(0, 8)
   );
 }
 
@@ -47,6 +49,16 @@ export async function addCoffeeShopAction(
   prevState: AddShopState,
   formData: FormData
 ): Promise<AddShopState> {
+  if (!isSupabaseConfigured()) {
+    return { error: "Shop submissions are not available until Supabase is configured." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return { error: "Sign in with Google to submit a coffee shop.", requiresSignIn: true };
+  }
+
   const rawData = {
     name: formData.get("name"),
     latitude: formData.get("latitude"),
@@ -85,14 +97,12 @@ export async function addCoffeeShopAction(
       ? addressParts[addressParts.length - 1]
       : "Unknown";
 
-  const supabase = await createSupabaseServerClient();
-
-  // Insert the coffee shop
   const { data: shop, error: shopError } = await supabase
     .from("coffee_shops")
     .insert({
       slug,
       name,
+      created_by: user.id,
       address,
       city,
       country,
@@ -105,25 +115,12 @@ export async function addCoffeeShopAction(
     .select("id, slug")
     .single();
 
-  if (shopError) {
-    console.error("Failed to insert coffee shop:", shopError);
+  if (shopError || !shop) {
+    console.error("Failed to insert coffee shop:", shopError?.code);
     return {
-      error: `Could not save the coffee shop: ${shopError.message}`,
+      error: "Could not save the coffee shop. Check the details and try again.",
     };
   }
 
-  const { id: shopId, slug: shopSlug } = shop as { id: string; slug: string };
-
-  // If an image URL was provided, also insert into shop_photos for compatibility
-  if (image_url && shopId) {
-    await supabase.from("shop_photos").insert({
-      shop_id: shopId,
-      storage_path: image_url,
-      alt_text: `Photo of ${name}`,
-      width: 1200,
-      height: 900,
-    });
-  }
-
-  return { success: true, shopSlug };
+  return { success: true, shopSlug: shop.slug };
 }

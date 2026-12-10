@@ -3,16 +3,54 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin, Star, Wifi, Clock, Zap, Volume2, Coffee, ChevronLeft, Navigation, ShieldCheck } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
-import { Button } from "@/components/ui/button";
-import { featuredShops } from "@/lib/mock-data";
+import { SaveShopButton } from "@/components/directory/save-shop-button";
+import { ShopReviewForm } from "@/components/directory/shop-review-form";
+import { ReportButton } from "@/components/forum/report-button";
+import { getCoffeeShopBySlug } from "@/features/shops/queries";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export default async function ShopPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const shop = featuredShops.find((item) => item.slug === slug);
-
-  if (!shop) {
-    notFound();
+  if (!isSupabaseConfigured()) {
+    return <ShopLoadMessage title="Shop details are unavailable" description="Connect Supabase to load community shop listings." />;
   }
+
+  const supabase = await createSupabaseServerClient();
+  let row: Awaited<ReturnType<typeof getCoffeeShopBySlug>>;
+  try {
+    row = await getCoffeeShopBySlug(supabase, slug);
+  } catch (error) {
+    console.error("Error fetching coffee shop from Supabase:", error);
+    return <ShopLoadMessage title="Shop details could not load" description="Please try again in a moment, or return to the directory." />;
+  }
+
+  if (!row) notFound();
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: savedShop } = user
+    ? await supabase.from("saved_shops").select("shop_id").eq("profile_id", user.id).eq("shop_id", row.id).maybeSingle()
+    : { data: null };
+  const existingReview = row.shop_reviews.find((review) => review.author_id === user?.id);
+
+  const imageUrl = row.direct_image_url || row.shop_photos[0]?.storage_path ||
+    "https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=900&auto=format&fit=crop";
+  const rating = row.shop_reviews.length > 0
+    ? row.shop_reviews.reduce((sum, review) => sum + review.rating, 0) / row.shop_reviews.length
+    : 0;
+  const tags = [
+    row.wifi_score !== null && row.wifi_score >= 4 ? "Fast WiFi" : null,
+    row.noise_level === "quiet" ? "Quiet space" : row.noise_level === "moderate" ? "Cozy chatter" : null,
+    row.price_level ? "$".repeat(row.price_level) : null,
+  ].filter((tag): tag is string => Boolean(tag));
+  const shop = {
+    ...row,
+    imageUrl,
+    rating: Number(rating.toFixed(1)),
+    tags,
+    openingHours: "Hours not listed",
+    closingDays: row.is_open ? "Marked open" : "Marked closed",
+    specialties: row.accessibility_notes ? [row.accessibility_notes] : [],
+  };
 
   return (
     <main className="min-h-screen bg-milk">
@@ -33,6 +71,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
             <div className="relative aspect-[16/11] overflow-hidden rounded-xl border border-cream bg-cream shadow-soft group">
               <Image
                 src={shop.imageUrl}
+                unoptimized
                 alt={`${shop.name} interior`}
                 fill
                 priority
@@ -41,7 +80,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
               />
               <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-espresso/90 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold text-cream shadow-md">
                 <ShieldCheck className="h-3.5 w-3.5 text-crema" />
-                Community Verified · {shop.city.split(' ')[0]}
+                {shop.verified_at ? `Community Verified · ${shop.city.split(" ")[0]}` : "Community Submitted"}
               </div>
             </div>
 
@@ -50,7 +89,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
               <div className="rounded-xl border border-cream bg-cream/40 p-6 shadow-sm">
                 <h3 className="flex items-center gap-2 font-display text-xl text-espresso mb-4">
                   <Coffee className="h-5 w-5 text-crema" />
-                  Signature Brews & Specialties
+                  Accessibility Notes
                 </h3>
                 <div className="grid sm:grid-cols-2 gap-3">
                   {shop.specialties.map((specialty, idx) => (
@@ -86,7 +125,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-4 py-1.5 text-sm font-semibold text-cream shadow-xs">
                 <Star className="h-4 w-4 fill-crema text-crema" />
-                {shop.rating} rating
+                {shop.rating > 0 ? `${shop.rating} rating` : "No reviews yet"}
               </span>
               {shop.tags.map((tag) => (
                 <span key={tag} className="rounded-full border border-cream bg-cream px-3 py-1.5 text-xs font-semibold text-roast">
@@ -117,7 +156,7 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
             <div className="border-t border-cream/70 pt-5">
               <h4 className="text-xs font-bold uppercase tracking-wider text-muted mb-2">About The Space</h4>
               <p className="text-base leading-7 text-roast/90">
-                {shop.description || "A community-verified shop profile designed for meaningful decisions: espresso quality, seating, power, noise, accessibility, and the quiet rituals that make a place worth returning to."}
+                {shop.description || "More details will be added as the community learns about this spot."}
               </p>
             </div>
 
@@ -127,40 +166,69 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
                 <Wifi className="h-5 w-5 text-sage mx-auto mb-1" />
                 <p className="text-[11px] font-bold uppercase tracking-wider text-muted">WiFi Speed</p>
                 <p className="text-sm font-semibold text-espresso mt-0.5">
-                  {shop.wifiScore ? `${shop.wifiScore}/5` : "Fast"}
+                  {shop.wifi_score ? `${shop.wifi_score}/5` : "Not listed"}
                 </p>
               </div>
               <div className="rounded-lg border border-cream bg-milk p-3 text-center">
                 <Zap className="h-5 w-5 text-crema mx-auto mb-1" />
                 <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Power Outlets</p>
                 <p className="text-sm font-semibold text-espresso mt-0.5">
-                  {shop.powerOutletsScore ? `${shop.powerOutletsScore}/5` : "Ample"}
+                  {shop.power_outlets_score ? `${shop.power_outlets_score}/5` : "Not listed"}
                 </p>
               </div>
               <div className="rounded-lg border border-cream bg-milk p-3 text-center">
                 <Volume2 className="h-5 w-5 text-berry mx-auto mb-1" />
                 <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Noise Level</p>
                 <p className="text-sm font-semibold text-espresso mt-0.5 capitalize">
-                  {shop.noiseLevel || "Cozy"}
+                  {shop.noise_level || "Not listed"}
                 </p>
               </div>
             </div>
 
             {/* Action Buttons */}
             <div className="pt-4 flex flex-wrap gap-3">
-              <Button className="flex-1 min-w-[140px] bg-espresso text-cream hover:bg-roast">
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.address}, ${shop.city}, ${shop.country}`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-11 flex-1 min-w-[140px] items-center justify-center rounded-md bg-espresso px-4 text-sm font-semibold text-cream hover:bg-roast"
+              >
                 <Navigation className="h-4 w-4 mr-2" />
                 Get Directions
-              </Button>
-              <Button variant="secondary" className="flex-1 min-w-[140px]">
-                Save to Cozy List
-              </Button>
-              <Button variant="ghost" className="w-full sm:w-auto">
-                Write Review
-              </Button>
+              </a>
+              <SaveShopButton shopId={shop.id} initialIsSaved={Boolean(savedShop)} />
             </div>
+            <ShopReviewForm shopId={shop.id} existingReview={existingReview} />
+            <section className="rounded-xl border border-cream bg-milk p-5">
+              <h3 className="font-display text-2xl text-espresso">Community reviews</h3>
+              {row.shop_reviews.length ? (
+                <ul className="mt-4 space-y-4">
+                  {row.shop_reviews.map((review) => (
+                    <li key={`${review.author_id}-${review.created_at}`} className="border-t border-cream pt-4 first:border-0 first:pt-0">
+                      <p className="text-sm font-semibold text-espresso">{review.rating} / 5 · Coffee community member</p>
+                      <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-muted">{review.body}</p>
+                      <p className="mt-2 text-xs text-muted">{new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(review.created_at))}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="mt-2 text-sm text-muted">No reviews yet. Share the first one.</p>}
+            </section>
+            <ReportButton targetType="shop" targetId={shop.id} signedIn={Boolean(user)} />
           </div>
         </div>
+      </section>
+    </main>
+  );
+}
+
+function ShopLoadMessage({ title, description }: { title: string; description: string }) {
+  return (
+    <main className="min-h-screen bg-milk">
+      <SiteHeader />
+      <section className="mx-auto max-w-3xl px-6 pb-20 pt-32 text-center sm:px-8">
+        <h1 className="font-display text-4xl text-espresso">{title}</h1>
+        <p className="mt-3 text-muted">{description}</p>
+        <Link href="/directory" className="mt-6 inline-flex rounded-md bg-espresso px-4 py-2 text-sm font-semibold text-cream">Back to directory</Link>
       </section>
     </main>
   );

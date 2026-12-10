@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { addCoffeeShopAction, type AddShopState } from "@/app/directory/add/actions";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const initialState: AddShopState = {};
 
@@ -160,6 +161,11 @@ export function AddShopForm() {
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
             <p className="text-sm text-red-700">{state.error}</p>
+            {state.requiresSignIn ? (
+              <Link href="/auth/setup" className="mt-1 inline-block text-sm font-semibold text-berry underline underline-offset-4">
+                Sign in with Google
+              </Link>
+            ) : null}
           </motion.div>
         )}
       </AnimatePresence>

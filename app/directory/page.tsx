@@ -5,8 +5,8 @@ import { DirectoryControls } from "@/components/directory/directory-controls";
 import { searchCoffeeShops, type ShopSearchResult } from "@/features/shops/queries";
 import { shopSearchSchema } from "@/features/shops/schema";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { formatDistance } from "@/lib/geo/distance";
-import { featuredShops } from "@/lib/mock-data";
 import Image from "next/image";
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -29,13 +29,17 @@ export default async function DirectoryPage(props: { searchParams: SearchParams 
   const parsed = shopSearchSchema.safeParse(queryInput);
   const searchInput = parsed.success ? parsed.data : shopSearchSchema.parse({ radiusKm: 10, limit: 20 });
 
-  const supabase = await createSupabaseServerClient();
   let dbShops: ShopSearchResult[] = [];
+  let hasSearchError = false;
 
-  try {
-    dbShops = await searchCoffeeShops(supabase, searchInput);
-  } catch (error) {
-    console.error("Error fetching coffee shops from Supabase:", error);
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await createSupabaseServerClient();
+      dbShops = await searchCoffeeShops(supabase, searchInput);
+    } catch (error) {
+      console.error("Error fetching coffee shops from Supabase:", error);
+      hasSearchError = true;
+    }
   }
 
   const mappedDbShops = dbShops.map((shop) => {
@@ -60,35 +64,9 @@ export default async function DirectoryPage(props: { searchParams: SearchParams 
           : "",
       latitude: shop.latitude,
       longitude: shop.longitude,
-      openingHours: "8:00 AM – 10:00 PM",
-      closingDays: "Open All Days",
     };
   });
-
-  const filteredFeaturedShops = featuredShops.filter((shop) => {
-    if (searchInput.query) {
-      const q = searchInput.query.toLowerCase();
-      const matchName = shop.name.toLowerCase().includes(q);
-      const matchCity = shop.city.toLowerCase().includes(q);
-      const matchAddr = shop.address.toLowerCase().includes(q);
-      const matchTags = shop.tags.some((t) => t.toLowerCase().includes(q));
-      const matchSpec = shop.specialties?.some((s) => s.toLowerCase().includes(q));
-      if (!matchName && !matchCity && !matchAddr && !matchTags && !matchSpec) return false;
-    }
-    if (searchInput.wifi) {
-      if (!shop.wifiScore || shop.wifiScore < 4) return false;
-    }
-    if (searchInput.quiet) {
-      if (shop.noiseLevel !== "quiet") return false;
-    }
-    return true;
-  });
-
-  // Merge so that local rich Ernakulam and Thrissur featured shops take precedence or are added
-  const shops = [
-    ...filteredFeaturedShops,
-    ...mappedDbShops.filter((s) => !filteredFeaturedShops.some((f) => f.slug === s.slug)),
-  ];
+  const shops = mappedDbShops;
 
   return (
     <main className="min-h-screen bg-milk">
@@ -144,7 +122,7 @@ export default async function DirectoryPage(props: { searchParams: SearchParams 
                   <Plus className="h-4 w-4" />
                   Add a shop
                 </Link>
-                <p className="text-xs text-cream/50">Know a great spot? List it here.</p>
+              <p className="text-xs text-cream/50">Know a great spot? List it here.</p>
               </div>
             </div>
 
@@ -181,7 +159,11 @@ export default async function DirectoryPage(props: { searchParams: SearchParams 
           </Link>
         </div>
 
-        {shops.length > 0 ? (
+        {hasSearchError ? (
+          <div className="rounded-xl border border-cream bg-cream p-6 text-sm text-muted">
+            The directory could not load right now. Please try again in a moment.
+          </div>
+        ) : shops.length > 0 ? (
           <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
             {shops.map((shop) => (
               <ShopCard key={shop.slug} shop={shop} />
@@ -193,7 +175,9 @@ export default async function DirectoryPage(props: { searchParams: SearchParams 
               <p className="text-4xl mb-3">☕</p>
               <p className="text-lg font-semibold text-espresso">No shops found nearby</p>
               <p className="text-sm text-muted mt-1">
-                Try broadening your search radius or clearing filters.
+                {isSupabaseConfigured()
+                  ? "Try broadening your search radius or clearing filters."
+                  : "Connect Supabase and load the seed data to browse coffee shops."}
               </p>
             </div>
           </div>
