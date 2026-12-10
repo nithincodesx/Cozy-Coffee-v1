@@ -4,7 +4,7 @@ name: Cozy Coffee
 task: "Project ISA — Cozy Coffee"
 principal_stated_goal: "A signed-in user can: sign in with Google, complete profile setup, add a shop (appears in the directory, on the map and on its own detail page), create a forum thread with rich text, reply to a thread, and see all of it reflected on their dashboard and profile. A signed-out user can browse home, directory, shop pages, forum and World of Coffee with real seeded data."
 phase: climbing
-progress: 12/50
+progress: 8/50
 started: 2026-12-10
 updated: 2026-12-10
 review_required: true
@@ -71,10 +71,10 @@ Why: Members need safe, complete entry into member features.
 
 Reach: `/auth/setup` → Google sign-in ; `/auth/callback` → active session ; `/profile` → member profile
 
-- **ISC-5:** A completed Google OAuth callback establishes a valid authenticated session. Falsifier: the callback returns without a valid session.
-- **ISC-40:** A first successful Google sign-in creates one profile row for its auth user. Falsifier: the auth user has no profile row or receives duplicate rows.
-- **ISC-6:** Server-side authorization rejects an anonymous member write. Falsifier: an unsigned request persists member-owned data.
-- **ISC-7:** Public browsing remains available to signed-out visitors. Falsifier: a public route redirects to sign-in or requires a session.
+- [ ] **ISC-5:** A completed Google OAuth callback establishes a valid authenticated session. Falsifier: the callback returns without a valid session.
+- [ ] **ISC-40:** A first successful Google sign-in creates one profile row for its auth user. Falsifier: the auth user has no profile row or receives duplicate rows.
+- [ ] **ISC-6:** Server-side authorization rejects an anonymous member write. Falsifier: an unsigned request persists member-owned data.
+- [ ] **ISC-7:** Public browsing remains available to signed-out visitors. Falsifier: a public route redirects to sign-in or requires a session.
 
 ### F3 · Database foundation
 
@@ -82,10 +82,10 @@ Why: User-facing persistence needs a reproducible schema, complete seeds, and en
 
 Reach: Supabase migrations → ordered schema ; seed files → directory and encyclopedia records
 
-- **ISC-8:** Migrations 001–009 apply in order to an empty disposable Supabase database. Falsifier: any migration exits with an error.
-- **ISC-9:** Each required seed script loads its records after the migrations. Falsifier: a category, shop, or coffee type seed fails to insert.
-- **ISC-10:** Every exposed application table has row-level security enabled. Falsifier: an exposed table reports RLS disabled.
-- **ISC-11:** An authenticated member cannot assign another profile role or mutate another member's row. Falsifier: either unauthorized update persists.
+- [ ] **ISC-8:** Migrations 001–009 apply in order to an empty disposable Supabase database. Falsifier: any migration exits with an error.
+- [ ] **ISC-9:** Each required seed script loads its records after the migrations. Falsifier: a category, shop, or coffee type seed fails to insert.
+- [ ] **ISC-10:** Every exposed application table has row-level security enabled. Falsifier: an exposed table reports RLS disabled.
+- [ ] **ISC-11:** An authenticated member cannot assign another profile role or mutate another member's row. Falsifier: either unauthorized update persists.
 
 ### F4 · Shop directory
 
@@ -93,9 +93,9 @@ Why: Visitors need useful real shop data; members need a reliable way to contrib
 
 Reach: `/directory` → search and map ; `/directory/add` → saved shop ; `/shops/[slug]` → saved detail
 
-- **ISC-12:** Directory search results come from the Supabase shop search query. Falsifier: a displayed result is sourced only from mock data.
-- **ISC-13:** A successful member shop submission creates one persistent shop row. Falsifier: the submitted shop row does not exist in Supabase.
-- **ISC-14:** Anonymous shop submission is rejected by server authorization. Falsifier: an unsigned submission creates a row.
+- [ ] **ISC-12:** Directory search results come from the Supabase shop search query. Falsifier: a displayed result is sourced only from mock data.
+- [ ] **ISC-13:** A successful member shop submission creates one persistent shop row. Falsifier: the submitted shop row does not exist in Supabase.
+- [ ] **ISC-14:** Anonymous shop submission is rejected by server authorization. Falsifier: an unsigned submission creates a row.
 
 ### F5 · Community forum
 
@@ -103,17 +103,17 @@ Why: Members need public discussion whose content and activity persist safely.
 
 Reach: `/forum` → persisted threads ; `/forum/[threadId]` → thread and replies ; post studio → rich-text thread
 
-- **ISC-15:** Creating a thread persists its rich-text content in Supabase. Falsifier: the thread disappears after reload.
-- **ISC-16:** Creating a reply persists its content against the selected thread. Falsifier: the reply is absent after reload.
-- **ISC-17:** Member voting persists one vote per member on the selected thread or reply. Falsifier: reloading removes the vote or permits duplicate votes.
-- **ISC-18:** Member karma is computed from persisted forum activity. Falsifier: a displayed karma value comes from mock data.
-- **ISC-19:** Event records persist in Supabase after creation. Falsifier: a new event exists only in client state.
-- **ISC-20:** Forum feed data is read from Supabase. Falsifier: the feed does not query persisted rows.
-- **ISC-41:** The directory list renders persisted shop rows. Falsifier: a database shop is absent from the list.
-- **ISC-42:** The directory map displays persisted shop coordinates. Falsifier: a database shop is absent from the map.
-- **ISC-43:** A shop detail route resolves its persisted row by slug. Falsifier: a database shop URL returns not found.
-- **ISC-35:** A report submission creates a persistent moderation report. Falsifier: a report exists only in client state.
-- **ISC-36:** A moderator action updates its persistent report or thread state. Falsifier: the action changes only client state or succeeds for an unauthorized member.
+- [ ] **ISC-15:** Creating a thread persists its rich-text content in Supabase. Falsifier: the thread disappears after reload.
+- [ ] **ISC-16:** Creating a reply persists its content against the selected thread. Falsifier: the reply is absent after reload.
+- [ ] **ISC-17:** Member voting persists one vote per member on the selected thread or reply. Falsifier: reloading removes the vote or permits duplicate votes.
+- [ ] **ISC-18:** Member karma is computed from persisted forum activity. Falsifier: a displayed karma value comes from mock data.
+- [ ] **ISC-19:** Event records persist in Supabase after creation. Falsifier: a new event exists only in client state.
+- [ ] **ISC-20:** Forum feed data is read from Supabase. Falsifier: the feed does not query persisted rows.
+- [ ] **ISC-41:** The directory list renders persisted shop rows. Falsifier: a database shop is absent from the list.
+- [ ] **ISC-42:** The directory map displays persisted shop coordinates. Falsifier: a database shop is absent from the map.
+- [ ] **ISC-43:** A shop detail route resolves its persisted row by slug. Falsifier: a database shop URL returns not found.
+- [ ] **ISC-35:** A report submission creates a persistent moderation report. Falsifier: a report exists only in client state.
+- [ ] **ISC-36:** A moderator action updates its persistent report or thread state. Falsifier: the action changes only client state or succeeds for an unauthorized member.
 
 ### F6 · Coffee encyclopedia
 
@@ -121,8 +121,8 @@ Why: Public visitors need a complete reference grounded in the coffee-type seeds
 
 Reach: `/world-of-coffee` → seeded types ; encyclopedia cards → schema fields and local images
 
-- **ISC-21:** Every seeded coffee type renders from Supabase with its stored descriptive fields. Falsifier: a seeded row is missing or replaced with static mock content.
-- **ISC-22:** Seeded coffee types with a matching local asset resolve to that `public/coffee` image; other rows retain their seeded image URL. Falsifier: a matching local image is missing, or an entry has no usable image URL.
+- [ ] **ISC-21:** Every seeded coffee type renders from Supabase with its stored descriptive fields. Falsifier: a seeded row is missing or replaced with static mock content.
+- [ ] **ISC-22:** Seeded coffee types with a matching local asset resolve to that `public/coffee` image; other rows retain their seeded image URL. Falsifier: a matching local image is missing, or an entry has no usable image URL.
 
 ### F7 · Member activity
 
@@ -130,8 +130,8 @@ Why: Members need an accurate view of their contributions.
 
 Reach: `/dashboard` → activity totals ; `/profile` → profile and member activity
 
-- **ISC-23:** Dashboard activity is scoped to the signed-in member's persisted records. Falsifier: a total is hard-coded or includes another member's activity.
-- **ISC-24:** A member with no activity sees the designed empty state. Falsifier: the empty profile displays demo metrics.
+- [ ] **ISC-23:** Dashboard activity is scoped to the signed-in member's persisted records. Falsifier: a total is hard-coded or includes another member's activity.
+- [ ] **ISC-24:** A member with no activity sees the designed empty state. Falsifier: the empty profile displays demo metrics.
 
 ### F8 · Home and site shell
 
@@ -139,20 +139,20 @@ Why: Every visitor needs working paths through a consistent public and member ex
 
 Reach: `/` → live featured content ; site header → named routes ; theme control → persisted preference
 
-- **ISC-25:** Homepage featured shops come from persisted records. Falsifier: a displayed shop is static filler.
-- **ISC-26:** Every navigation link reaches its working route. Falsifier: a visible link has a dead destination.
-- **ISC-27:** Theme preference survives reload without a visible theme flash. Falsifier: the selected theme resets or paints the wrong mode before hydration.
-- [x] **ISC-28:** The public page title identifies the site as Cozy Coffee. Falsifier: the page title is absent or names a different product.
-- **ISC-29:** Route captures at 390px/1440px preserve the existing visual design without horizontal overflow. Falsifier: either viewport breaks layout or hides content.
-- **ISC-37:** Homepage latest forum activity comes from persisted records. Falsifier: a displayed discussion is static filler.
-- **ISC-38:** Every visible action control performs its named action. Falsifier: a control has no effect.
-- **ISC-44:** `robots.txt` permits the public routes. Falsifier: a public route is disallowed.
-- **ISC-45:** The sitemap lists each public route. Falsifier: a public route is omitted.
-- **ISC-46:** A browser-resolvable favicon represents the site. Falsifier: the favicon path is missing or returns an error.
-- [x] **ISC-47:** The public page description names the Cozy Coffee community. Falsifier: the description tag is missing.
-- [x] **ISC-48:** Open Graph metadata is present. Falsifier: an Open Graph tag is missing.
-- **ISC-49:** `metadataBase` resolves to the canonical Cozy Coffee site URL. Falsifier: metadata URLs resolve against localhost or the wrong host.
-- [x] **ISC-50:** Twitter card metadata is present. Falsifier: a Twitter card tag is missing.
+- [ ] **ISC-25:** Homepage featured shops come from persisted records. Falsifier: a displayed shop is static filler.
+- [ ] **ISC-26:** Every navigation link reaches its working route. Falsifier: a visible link has a dead destination.
+- [ ] **ISC-27:** Theme preference survives reload without a visible theme flash. Falsifier: the selected theme resets or paints the wrong mode before hydration.
+- [ ] **ISC-28:** The public page title identifies the site as Cozy Coffee. Falsifier: the page title is absent or names a different product.
+- [ ] **ISC-29:** Route captures at 390px/1440px preserve the existing visual design without horizontal overflow. Falsifier: either viewport breaks layout or hides content.
+- [ ] **ISC-37:** Homepage latest forum activity comes from persisted records. Falsifier: a displayed discussion is static filler.
+- [ ] **ISC-38:** Every visible action control performs its named action. Falsifier: a control has no effect.
+- [ ] **ISC-44:** `robots.txt` permits the public routes. Falsifier: a public route is disallowed.
+- [ ] **ISC-45:** The sitemap lists each public route. Falsifier: a public route is omitted.
+- [ ] **ISC-46:** A browser-resolvable favicon represents the site. Falsifier: the favicon path is missing or returns an error.
+- [ ] **ISC-47:** The public page description names the Cozy Coffee community. Falsifier: the description tag is missing.
+- [ ] **ISC-48:** Open Graph metadata is present. Falsifier: an Open Graph tag is missing.
+- [ ] **ISC-49:** `metadataBase` resolves to the canonical Cozy Coffee site URL. Falsifier: metadata URLs resolve against localhost or the wrong host.
+- [ ] **ISC-50:** Twitter card metadata is present. Falsifier: a Twitter card tag is missing.
 
 ### F0 · Repository hygiene
 
@@ -161,9 +161,9 @@ Why: Credentials and temporary helpers must not undermine a working product.
 - [x] **ISC-30:** The four named temporary scripts are absent from the repo. Falsifier: `tmp-check.js`, `tmp-env.js`, `tmp-migrate.js`, or `tmp-migrate-pooler.js` remains.
 - [x] **ISC-31:** `.env.example` lists the Supabase public URL/key and deployment site URL names without values. Falsifier: a required variable name is missing or a value appears in the example.
 - [x] **ISC-39:** `.gitignore` excludes `.env*` while allowing `.env.example`. Falsifier: the example is ignored or a real env file is not ignored.
-- **ISC-32:** No credential value appears in tracked files or client bundles. Falsifier: a secret scanner finds a credential value or a client import reaches the service-role key.
+- [ ] **ISC-32:** No credential value appears in tracked files or client bundles. Falsifier: a secret scanner finds a credential value or a client import reaches the service-role key.
 - [x] **ISC-33:** Anti: no user-facing route uses mock data or localStorage for persistent product content. Falsifier: a route or component imports a fixture or browser storage as its data source.
-- **ISC-34:** Anti: protected product surfaces match their pre-build baseline. Falsifier: a route, palette, typography, layout, component style, or dependency changes.
+- [ ] **ISC-34:** Anti: protected product surfaces match their pre-build baseline. Falsifier: a route, palette, typography, layout, component style, or dependency changes.
 
 ## Test Strategy
 
@@ -291,6 +291,42 @@ teardown: stop only the dev server started for this run
 - ISC-49: Canonical URL resolution now prioritizes `NEXT_PUBLIC_SITE_URL`, then Vercel's production domain, then its deployment URL, then localhost. Unit tests cover all branches; live Vercel metadata output remains unverified.
 - ISC-1..4: After the Vercel URL fallback changes, `bun run lint && bun run typecheck && bun run test && bun run build` exited 0; 6 test files and 18 tests passed. The optimized build generated all 22 app/API routes (18 static pages).
 - ISC-28/47/48/50: Source inspection confirmed Cozy Coffee title/description, Open Graph and Twitter metadata in `app/layout.tsx`; the production build compiled those metadata definitions. Browser-rendered metadata remains unverified.
+
+## Verification Phase — 2026-12-10
+
+Verified in this phase: **8/50** — ISC-1, ISC-2, ISC-3, ISC-4, ISC-30, ISC-31, ISC-33, ISC-39. Every other criterion is explicitly unchecked below and remains unverified from this phase.
+
+- ISC-1..4: `bun run lint`, `bun run typecheck`, `bun run test`, and `bun run build` all exited 0. Six unit-test files passed (18 tests); the build generated 22 app/API routes (18 static pages).
+
+- ISC-30: filesystem probe confirmed `tmp-check.js`, `tmp-env.js`, `tmp-migrate.js`, and `tmp-migrate-pooler.js` are absent.
+
+- ISC-31: `.env.example` contains the three required public variable names with blank values. `.env.local` is absent; no value was read.
+
+- ISC-33: fixture/storage scan found no product-data mock paths. Its only `localStorage` hits are `cozy-theme` preference handling in `components/theme/theme-provider.tsx` and `app/layout.tsx`.
+
+- ISC-39: `git check-ignore` confirmed `.env.local` is ignored and `.env.example` is not ignored.
+
+- ISC-32 remains unverified: the full-tree scan matched only this ISA's documented variable/incident text; a credential-value pattern scan found no match in current code or `.next` build output. The exposed PostgreSQL password still exists in historical versions of `tmp-migrate.js` and `tmp-migrate-pooler.js`.
+
+- Database verification is blocked: Docker Desktop and `com.docker.service` are absent, and the Docker engine pipe is unavailable. `.env.local` is absent. The opt-in `bun run test:integration` result was **1 skipped**, not a pass; no database connection or credential value was used.
+
+- Browser journeys are **manual — unverified**. The Interceptor CLI is absent. LifeOS Verification requires Interceptor and prohibits Playwright, so the requested Playwright fallback was not used.
+
+### Manual — unverified checklist
+
+1. Signed out, open home, directory, a seeded shop detail, World of Coffee, the forum, and a thread; compare each surface to local Supabase records.
+
+2. Configure Google OAuth and Supabase redirect allowlists; complete consent, callback, profile creation, and signed-out redirects for `/dashboard`, `/profile`, and `/directory/add`.
+
+3. As a test member, add a shop; verify its directory row, map marker, and detail page after refresh. Save a shop and submit a review; verify both on profile/dashboard and shop detail.
+
+4. Create a rich-text thread, reply, vote up and down, and report a post. Refresh each route and verify persisted counts, karma, and moderator visibility.
+
+5. Compare dashboard/profile threads, shops, saves, and karma with that member's database rows; verify a new member's empty state.
+
+6. Exercise every header link and theme toggle; inspect 390px layout and map; verify rendered title, description, Open Graph/Twitter tags, `/sitemap.xml`, and `/robots.txt`.
+
+7. During journeys 1–6, check browser console and network; record any uncaught error or failed Supabase request.
 
 ## Articulation Log
 
