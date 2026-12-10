@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit --environment node",
+    "test:integration": "vitest run tests/integration --environment node",
     "test:e2e": "playwright test"
   },
   "dependencies": {

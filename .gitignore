@@ -4,8 +4,8 @@ out
 dist
 coverage
 *.tsbuildinfo
-.env
-.env.local
+.env*
+!.env.example
 .vercel
 playwright-report
 test-results
