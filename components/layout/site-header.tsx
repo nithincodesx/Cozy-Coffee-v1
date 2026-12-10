@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Coffee, Search, UserRound } from "lucide-react";
+import { useState } from "react";
+import { Coffee, Menu, Search, UserRound, X } from "lucide-react";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
@@ -17,6 +17,7 @@ const navItems = [
 
 export function SiteHeader() {
   const { loading, user } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-cream/20 bg-espresso/82 text-cream backdrop-blur-xl dark:border-cream/20 dark:bg-milk/85 dark:text-espresso">
@@ -41,15 +42,42 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button variant="secondary" className="hidden border-cream/25 sm:inline-flex">
+          <Link href="/directory" aria-label="Search coffee shops" className="hidden items-center gap-2 rounded-md border border-cream/25 px-3 py-2 text-sm font-medium transition-colors hover:bg-cream/10 sm:inline-flex">
             <Search className="h-4 w-4" />
             Search
-          </Button>
+          </Link>
           <ThemeToggle />
           {user && <Link href="/profile" aria-label="Open profile" className="grid h-10 w-10 place-items-center rounded-full bg-cream/15 text-cream transition-colors hover:bg-cream/25"><UserRound className="h-4 w-4" /></Link>}
           <GoogleSignInButton isSignedIn={Boolean(user)} loading={loading} />
+          <button
+            type="button"
+            className="grid h-10 w-10 place-items-center rounded-md border border-cream/25 md:hidden"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-site-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
+      {mobileMenuOpen ? (
+        <nav id="mobile-site-navigation" aria-label="Mobile" className="border-t border-cream/20 bg-espresso px-6 py-3 text-cream dark:bg-milk dark:text-espresso md:hidden">
+          <ul className="mx-auto grid max-w-7xl gap-1 sm:grid-cols-2">
+            {navItems.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block rounded-md px-3 py-3 text-sm font-medium hover:bg-cream/10"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
     </header>
   );
 }

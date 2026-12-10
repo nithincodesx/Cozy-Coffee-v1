@@ -14,7 +14,7 @@ const SPHERES = [
   { cls: "sp-7", style: { width:"13%", aspectRatio:"1", right:"33%", bottom:"18%"}, grad:"radial-gradient(circle at 35% 30%, #f7e8d0, #c4a882 60%, #6b4e2a)" },
 ];
 
-export function BoldHero() {
+export function BoldHero({ shopCount }: { shopCount: number }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const bigImageRef = useRef<HTMLDivElement>(null);
   const inlineImgRef = useRef<HTMLSpanElement>(null);
@@ -282,10 +282,10 @@ export function BoldHero() {
             <div className="cozy-ex-txt">Join the<br />Community</div>
           </div>
           <div className="cozy-stat-block">
-            <div className="cozy-stat-num" data-count="4800">
+            <div className="cozy-stat-num" data-count={shopCount}>
               <span>0</span><small>+ shops</small>
             </div>
-            <p>Community-verified coffee shops across the globe with real brew scores and ambiance ratings.</p>
+            <p>{shopCount.toLocaleString()} coffee shops shared by the community.</p>
           </div>
           <div className="cozy-figurine-card">
             <div className="cozy-figurine-img" />
@@ -425,7 +425,7 @@ export function BoldHero() {
           width: 100%; aspect-ratio: 1 / 0.95; border-radius: 28px;
           background: radial-gradient(circle at 25% 30%, rgba(216,161,93,0.8) 0%, transparent 40%), radial-gradient(circle at 70% 25%, rgba(201,123,80,0.7) 0%, transparent 40%), radial-gradient(circle at 75% 75%, rgba(196,168,130,0.7) 0%, transparent 40%), radial-gradient(circle at 25% 80%, rgba(142,59,70,0.7) 0%, transparent 40%), radial-gradient(circle at 55% 50%, rgba(111,128,104,0.5) 0%, transparent 40%), radial-gradient(circle at 85% 50%, rgba(240,230,214,0.5) 0%, transparent 40%), linear-gradient(160deg, #c4a882 0%, #5A3825 100%);
           box-shadow: 0 40px 70px -20px rgba(34,23,19,0.5), 0 18px 32px -10px rgba(34,23,19,0.28), inset 0 2px 0 rgba(255,255,255,0.2), inset 0 -4px 8px rgba(34,23,19,0.3);
-          position: relative; overflow: hidden; cursor: pointer; transition: box-shadow 0.5s; will-change: transform;
+          position: relative; overflow: hidden; transition: box-shadow 0.5s; will-change: transform;
         }
         .cozy-big-image::before { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 35% 25%, rgba(255,255,255,0.2), transparent 30%); pointer-events:none; }
         .cozy-big-image::after { content:""; position:absolute; inset:0; background:linear-gradient(155deg, rgba(255,255,255,0.12) 0%, transparent 30%, transparent 70%, rgba(34,23,19,0.25) 100%); pointer-events:none; }
@@ -456,7 +456,7 @@ export function BoldHero() {
         .cozy-feat-head h2 { font-weight:700; font-size:clamp(32px,4vw,56px); line-height:1; letter-spacing:-0.03em; max-width:700px; color:var(--cp-ink); }
         .cozy-feat-head p { font-size:15px; line-height:1.55; color:var(--cp-ink-soft); max-width:340px; }
         .cozy-features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
-        .cozy-feat-card { background:var(--cp-card); border-radius:26px; padding:28px; box-shadow:0 22px 40px -16px rgba(34,23,19,0.16), 0 8px 16px -4px rgba(34,23,19,0.08), inset 0 1px 0 rgba(255,255,255,0.7); display:flex; flex-direction:column; gap:16px; cursor:pointer; transition:transform 0.5s cubic-bezier(0.6,0,0.2,1); border:1px solid rgba(34,23,19,0.06); }
+        .cozy-feat-card { background:var(--cp-card); border-radius:26px; padding:28px; box-shadow:0 22px 40px -16px rgba(34,23,19,0.16), 0 8px 16px -4px rgba(34,23,19,0.08), inset 0 1px 0 rgba(255,255,255,0.7); display:flex; flex-direction:column; gap:16px; transition:transform 0.5s cubic-bezier(0.6,0,0.2,1); border:1px solid rgba(34,23,19,0.06); }
         .dark .cozy-feat-card { box-shadow:0 22px 40px -16px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04); border-color:rgba(255,253,248,0.06); }
         .cozy-feat-card:hover { transform:translateY(-8px); }
         .cozy-feat-icon { width:64px; height:64px; border-radius:16px; position:relative; overflow:hidden; box-shadow:0 12px 22px -6px rgba(34,23,19,0.25), inset 0 2px 0 rgba(255,255,255,0.3), inset 0 -2px 4px rgba(34,23,19,0.2); }
