@@ -10,7 +10,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variants = {
   primary: "bg-crema text-espresso hover:bg-[#e8b873]",
-  secondary: "border border-cream/40 bg-cream/14 text-cream hover:bg-cream/24",
+  secondary: "border border-cream/40 bg-cream/[0.14] text-cream hover:bg-cream/[0.24]",
   ghost: "border border-[#d8c8b8] bg-milk text-espresso hover:bg-cream"
 };
 

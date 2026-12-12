@@ -109,7 +109,7 @@ export default async function DirectoryPage(props: { searchParams: SearchParams 
               </div>
 
               {/* Glassmorphism controls card */}
-              <div className="rounded-xl border border-white/10 bg-white/8 p-4 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.24)]">
+              <div className="rounded-xl border border-white/10 bg-white/[0.08] p-4 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.24)]">
                 <DirectoryControls />
               </div>
 
@@ -127,7 +127,7 @@ export default async function DirectoryPage(props: { searchParams: SearchParams 
             </div>
 
             {/* Right — map card */}
-            <div className="min-h-[400px] overflow-hidden rounded-xl border border-white/12 bg-white/6 p-3 shadow-[0_8px_40px_rgba(0,0,0,0.32)] backdrop-blur-sm">
+            <div className="min-h-[400px] overflow-hidden rounded-xl border border-white/[0.12] bg-white/[0.06] p-3 shadow-[0_8px_40px_rgba(0,0,0,0.32)] backdrop-blur-sm">
               <DirectoryMapShell shops={shops} />
               <p className="mt-2 px-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#c9b49a]">
                 Showing {shops.length} verified coffee shops

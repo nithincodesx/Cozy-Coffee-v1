@@ -249,7 +249,7 @@ export function DirectoryControls() {
                       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors ${
                         wifi
                           ? "border-berry bg-berry/30 text-cream"
-                          : "border-white/20 bg-white/5 text-cream/70 hover:bg-white/15 hover:text-cream"
+                          : "border-white/20 bg-white/5 text-cream/70 hover:bg-white/[0.15] hover:text-cream"
                       }`}
                     >
                       <Wifi className="h-3.5 w-3.5" />
@@ -266,7 +266,7 @@ export function DirectoryControls() {
                       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors ${
                         quiet
                           ? "border-berry bg-berry/30 text-cream"
-                          : "border-white/20 bg-white/5 text-cream/70 hover:bg-white/15 hover:text-cream"
+                          : "border-white/20 bg-white/5 text-cream/70 hover:bg-white/[0.15] hover:text-cream"
                       }`}
                     >
                       <VolumeX className="h-3.5 w-3.5" />

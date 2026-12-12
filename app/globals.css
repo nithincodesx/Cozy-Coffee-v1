@@ -35,7 +35,9 @@
   --focus:      #c97b50;
 
   /* Tailwind color tokens — dark mode RGB channels */
-  --color-espresso: 240 230 214;
+  /* Keep espresso a dark ink/surface token. Dark-mode text-espresso is
+     promoted to the light foreground by the contextual rule below. */
+  --color-espresso: 45 33 27;
   --color-roast:    196 168 130;
   --color-crema:    201 123 80;
   --color-cream:    35 30 25;
