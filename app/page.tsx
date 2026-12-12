@@ -5,6 +5,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   let highlights: Awaited<ReturnType<typeof getHomeHighlights>> = { shopCount: 0, shops: [], threads: [] };
   let hasLoadError = false;

@@ -5,6 +5,8 @@ import { getCoffeeTypes } from "@/features/coffee/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "World of Coffee — Cozy Coffee",
   description:

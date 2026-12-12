@@ -488,7 +488,11 @@ export function BoldHero({ shopCount }: { shopCount: number }) {
         }
         @media (max-width:700px) {
           .cozy-hero-section { padding:110px 18px 24px; }
-          .cozy-line { gap:12px; }
+          .cozy-headline { font-size: clamp(42px, 14vw, 72px); }
+          .cozy-line { gap:10px; flex-wrap:wrap; }
+          .cozy-inline-img { width: min(38vw, 150px); height: min(21vw, 78px); }
+          .cozy-idea-pill { max-width: 100%; padding-left: 14px; }
+          .cozy-pill-txt { font-size: 11px; }
           .cozy-below { padding:30px 18px 60px; }
           .cozy-features { padding:40px 18px; }
           .cozy-features-grid { grid-template-columns:1fr; }

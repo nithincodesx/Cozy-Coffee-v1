@@ -5,6 +5,8 @@ import { getMemberKarma } from "@/features/forum/karma";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
+export const dynamic = "force-dynamic";
+
 type ActivityItem = { id: string; title: string; href: string; detail: string; sortAt: string };
 
 export default async function DashboardPage() {

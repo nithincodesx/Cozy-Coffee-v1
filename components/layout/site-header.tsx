@@ -48,7 +48,7 @@ export function SiteHeader() {
           </Link>
           <ThemeToggle />
           {user && <Link href="/profile" aria-label="Open profile" className="grid h-10 w-10 place-items-center rounded-full bg-cream/15 text-cream transition-colors hover:bg-cream/25"><UserRound className="h-4 w-4" /></Link>}
-          <GoogleSignInButton isSignedIn={Boolean(user)} loading={loading} />
+          <GoogleSignInButton isSignedIn={Boolean(user)} loading={loading} compact />
           <button
             type="button"
             className="grid h-10 w-10 place-items-center rounded-md border border-cream/25 md:hidden"

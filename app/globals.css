@@ -46,12 +46,16 @@
   --color-muted:    158 144 135;
 }
 
-/* ── Smooth theme transitions ── */
-*, *::before, *::after {
-  transition-property: background-color, border-color, color, fill, stroke;
-  transition-duration: 280ms;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
+/* Keep the semantic text/background utilities legible in both palettes. The
+   same named token is used for both a surface and its foreground in the
+   existing design, so dark mode needs contextual utility overrides. */
+.dark [class*="bg-espresso"] { background-color: rgb(45 33 27 / var(--tw-bg-opacity, 1)); }
+.dark [class*="bg-white"] { background-color: rgb(35 30 25 / var(--tw-bg-opacity, 1)); }
+.dark [class*="text-espresso"] { color: rgb(240 230 214 / var(--tw-text-opacity, 1)); }
+.dark [class*="text-cream"] { color: rgb(240 230 214 / var(--tw-text-opacity, 1)); }
+
+/* Theme changes should never blur the whole document. Components opt into
+   short transitions locally where the state change is meaningful. */
 
 * {
   box-sizing: border-box;

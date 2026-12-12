@@ -6,7 +6,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getOAuthCallbackUrl } from "@/features/auth/redirect";
 
-export function GoogleSignInButton({ isSignedIn = false, loading = false }: { isSignedIn?: boolean; loading?: boolean }) {
+export function GoogleSignInButton({ isSignedIn = false, loading = false, compact = false }: { isSignedIn?: boolean; loading?: boolean; compact?: boolean }) {
   async function handleAuth() {
     if (!isSupabaseConfigured()) {
       window.location.assign("/auth/setup");
@@ -29,9 +29,9 @@ export function GoogleSignInButton({ isSignedIn = false, loading = false }: { is
   }
 
   return (
-    <Button type="button" onClick={() => void handleAuth()} disabled={loading}>
+    <Button type="button" onClick={() => void handleAuth()} disabled={loading} className={compact ? "h-10 min-w-0 px-2.5 sm:px-4" : undefined}>
         <Chrome className="h-4 w-4" />
-        {loading ? "Loading" : isSignedIn ? "Sign out" : "Sign in with Google"}
+        <span className={compact ? "hidden sm:inline" : undefined}>{loading ? "Loading" : isSignedIn ? "Sign out" : "Sign in with Google"}</span>
     </Button>
   );
 }
