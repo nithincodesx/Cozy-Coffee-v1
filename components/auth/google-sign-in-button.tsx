@@ -1,10 +1,10 @@
 "use client";
 
 import { Chrome } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getOAuthCallbackUrl } from "@/features/auth/redirect";
+import { cn } from "@/lib/utils";
 
 export function GoogleSignInButton({ isSignedIn = false, loading = false, compact = false }: { isSignedIn?: boolean; loading?: boolean; compact?: boolean }) {
   async function handleAuth() {
@@ -28,10 +28,23 @@ export function GoogleSignInButton({ isSignedIn = false, loading = false, compac
     window.location.assign(data.url);
   }
 
+  const label = loading ? "Opening portal" : isSignedIn ? "Leave the brewspace" : "Enter the brewspace";
+
   return (
-    <Button type="button" onClick={() => void handleAuth()} disabled={loading} className={compact ? "h-10 min-w-0 px-2.5 sm:px-4" : undefined}>
-        <Chrome className="h-4 w-4" />
-        <span className={compact ? "hidden sm:inline" : undefined}>{loading ? "Loading" : isSignedIn ? "Sign out" : "Sign in with Google"}</span>
-    </Button>
+    <button
+      type="button"
+      onClick={() => void handleAuth()}
+      disabled={loading}
+      aria-label={label}
+      className={cn("google-gate", compact && "google-gate--compact")}
+    >
+      <span className="google-gate__sweep" aria-hidden="true" />
+      <span className="google-gate__icon" aria-hidden="true"><Chrome className="h-4 w-4" /></span>
+      <span className="google-gate__copy">
+        <span className="google-gate__eyebrow">{isSignedIn ? "Member access" : "One tap away"}</span>
+        <span className="google-gate__label">{label}</span>
+      </span>
+      <span className="google-gate__arrow" aria-hidden="true">↗</span>
+    </button>
   );
 }
