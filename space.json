@@ -1,0 +1,8 @@
+{
+  "description": "Cozy Coffee, a 3D community-friendly cafe discovery site featuring cafes in Ernakulam and Thrissur districts.",
+  "entry": "client/dist/index.html",
+  "name": "Cozy Coffee",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "cozy-coffee"
+}
